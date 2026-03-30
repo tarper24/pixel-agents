@@ -320,7 +320,7 @@ function App() {
             top: 0,
             left: 0,
             right: 0,
-            height: 40,
+            minHeight: 48,
             zIndex: 200,
             background: '#282a36',
             borderBottom: '2px solid var(--pixel-border)',
@@ -332,7 +332,7 @@ function App() {
         >
           <span
             style={{
-              fontSize: 13,
+              fontSize: 15,
               color: 'var(--pixel-text)',
               fontFamily: 'inherit',
               userSelect: 'none',
@@ -353,8 +353,8 @@ function App() {
               color: 'var(--pixel-text)',
               fontSize: 20,
               cursor: 'pointer',
-              padding: '2px 6px',
-              lineHeight: 1,
+              padding: '0 12px',
+              lineHeight: '48px',
               opacity: 0.7,
             }}
             title="Dismiss"

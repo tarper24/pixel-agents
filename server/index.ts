@@ -36,15 +36,18 @@ wss.on('connection', (ws) => {
   // Send initial settings
   ws.send(JSON.stringify({ type: 'settingsLoaded', soundEnabled: false, extensionVersion }));
 
-  // Send layout if available
+  // Send layout if available — fall back to bundled default
+  let layout: unknown = null;
   try {
-    const layout = JSON.parse(
-      readFileSync(join(homedir(), '.pixel-agents', 'layout.json'), 'utf8'),
-    );
-    ws.send(JSON.stringify({ type: 'layoutLoaded', layout }));
+    layout = JSON.parse(readFileSync(join(homedir(), '.pixel-agents', 'layout.json'), 'utf8'));
   } catch {
-    ws.send(JSON.stringify({ type: 'layoutLoaded', layout: null }));
+    try {
+      layout = JSON.parse(readFileSync(join(DIST, 'assets', 'default-layout.json'), 'utf8'));
+    } catch {
+      // leave as null — webview will generate a basic office
+    }
   }
+  ws.send(JSON.stringify({ type: 'layoutLoaded', layout }));
 
   // Send current agent snapshot to the newly connected client
   const { agents, agentMeta } = getSnapshot();

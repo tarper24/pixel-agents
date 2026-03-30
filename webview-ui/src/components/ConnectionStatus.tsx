@@ -30,7 +30,7 @@ export function ConnectionStatus({ state }: ConnectionStatusProps) {
         background: 'var(--pixel-bg)',
         border: '2px solid var(--pixel-border)',
         borderRadius: 0,
-        padding: '5px 10px',
+        padding: '6px 12px',
         boxShadow: '2px 2px 0px #0a0a14',
         pointerEvents: 'none',
         userSelect: 'none',
@@ -38,15 +38,15 @@ export function ConnectionStatus({ state }: ConnectionStatusProps) {
     >
       <div
         style={{
-          width: 10,
-          height: 10,
+          width: 12,
+          height: 12,
           background: DOT_COLORS[state],
           flexShrink: 0,
         }}
       />
       <span
         style={{
-          fontSize: 13,
+          fontSize: 16,
           color: 'var(--pixel-text)',
           fontFamily: 'inherit',
           lineHeight: 1,
