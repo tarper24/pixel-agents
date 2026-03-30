@@ -9,6 +9,7 @@ import { setCharacterTemplates } from '../office/sprites/spriteData.js';
 import { extractToolName } from '../office/toolUtils.js';
 import type { OfficeLayout, ToolActivity } from '../office/types.js';
 import { setWallSprites } from '../office/wallTiles.js';
+import { isBrowserRuntime } from '../runtime.js';
 import { vscode } from '../vscodeApi.js';
 
 export interface SubagentCharacter {
@@ -393,13 +394,24 @@ export function useExtensionMessages(
         const folders = msg.folders as WorkspaceFolder[];
         setWorkspaceFolders(folders);
       } else if (msg.type === 'settingsLoaded') {
-        const soundOn = msg.soundEnabled as boolean;
+        // Sound: localStorage overrides server default in browser mode
+        let soundOn = msg.soundEnabled as boolean;
+        if (isBrowserRuntime) {
+          const stored = localStorage.getItem('pixel-agents.soundEnabled');
+          if (stored !== null) soundOn = stored === 'true';
+        }
         setSoundEnabled(soundOn);
         if (typeof msg.watchAllSessions === 'boolean') {
           setWatchAllSessions(msg.watchAllSessions as boolean);
         }
         if (typeof msg.alwaysShowLabels === 'boolean') {
-          setAlwaysShowLabels(msg.alwaysShowLabels as boolean);
+          // Labels: localStorage overrides server default in browser mode
+          let labels = msg.alwaysShowLabels as boolean;
+          if (isBrowserRuntime) {
+            const stored = localStorage.getItem('pixel-agents.alwaysShowLabels');
+            if (stored !== null) labels = stored === 'true';
+          }
+          setAlwaysShowLabels(labels);
         }
         if (Array.isArray(msg.externalAssetDirectories)) {
           setExternalAssetDirectories(msg.externalAssetDirectories as string[]);

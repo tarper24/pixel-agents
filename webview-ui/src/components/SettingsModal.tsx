@@ -220,6 +220,9 @@ export function SettingsModal({
             const newVal = !isSoundEnabled();
             setSoundEnabled(newVal);
             setSoundLocal(newVal);
+            if (isBrowserRuntime) {
+              localStorage.setItem('pixel-agents.soundEnabled', String(newVal));
+            }
             vscode.postMessage({ type: 'setSoundEnabled', enabled: newVal });
           }}
           onMouseEnter={() => setHovered('sound')}

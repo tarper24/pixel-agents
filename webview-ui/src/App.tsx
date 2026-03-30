@@ -210,6 +210,9 @@ function App() {
   const handleToggleAlwaysShowOverlay = useCallback(() => {
     setAlwaysShowOverlay((prev) => {
       const newVal = !prev;
+      if (isBrowserRuntime) {
+        localStorage.setItem('pixel-agents.alwaysShowLabels', String(newVal));
+      }
       vscode.postMessage({ type: 'setAlwaysShowLabels', enabled: newVal });
       return newVal;
     });
