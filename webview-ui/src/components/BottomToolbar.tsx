@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 
 import type { WorkspaceFolder } from '../hooks/useExtensionMessages.js';
+import { isBrowserRuntime } from '../runtime.js';
 import { vscode } from '../vscodeApi.js';
 import { SettingsModal } from './SettingsModal.js';
 
@@ -121,124 +122,126 @@ export function BottomToolbar({
 
   return (
     <div style={panelStyle}>
-      <div ref={folderPickerRef} style={{ position: 'relative' }}>
-        <button
-          onClick={handleAgentClick}
-          onContextMenu={handleAgentRightClick}
-          onMouseEnter={() => setHovered('agent')}
-          onMouseLeave={() => setHovered(null)}
-          style={{
-            ...btnBase,
-            padding: '5px 12px',
-            background:
-              hovered === 'agent' || isFolderPickerOpen || isBypassMenuOpen
-                ? 'var(--pixel-agent-hover-bg)'
-                : 'var(--pixel-agent-bg)',
-            border: '2px solid var(--pixel-agent-border)',
-            color: 'var(--pixel-agent-text)',
-          }}
-        >
-          + Agent
-        </button>
-        {isBypassMenuOpen && (
-          <div
+      {!isBrowserRuntime && (
+        <div ref={folderPickerRef} style={{ position: 'relative' }}>
+          <button
+            onClick={handleAgentClick}
+            onContextMenu={handleAgentRightClick}
+            onMouseEnter={() => setHovered('agent')}
+            onMouseLeave={() => setHovered(null)}
             style={{
-              position: 'absolute',
-              bottom: '100%',
-              left: 0,
-              marginBottom: 4,
-              background: 'var(--pixel-bg)',
-              border: '2px solid var(--pixel-border)',
-              borderRadius: 0,
-              padding: 4,
-              boxShadow: 'var(--pixel-shadow)',
-              minWidth: 180,
-              zIndex: 'var(--pixel-controls-z)',
+              ...btnBase,
+              padding: '5px 12px',
+              background:
+                hovered === 'agent' || isFolderPickerOpen || isBypassMenuOpen
+                  ? 'var(--pixel-agent-hover-bg)'
+                  : 'var(--pixel-agent-bg)',
+              border: '2px solid var(--pixel-agent-border)',
+              color: 'var(--pixel-agent-text)',
             }}
           >
-            <button
-              onClick={() => handleBypassSelect(false)}
-              onMouseEnter={() => setHoveredBypass(0)}
-              onMouseLeave={() => setHoveredBypass(null)}
+            + Agent
+          </button>
+          {isBypassMenuOpen && (
+            <div
               style={{
-                display: 'block',
-                width: '100%',
-                textAlign: 'left',
-                padding: '6px 10px',
-                fontSize: '24px',
-                color: 'var(--pixel-text)',
-                background: hoveredBypass === 0 ? 'rgba(255, 255, 255, 0.08)' : 'transparent',
-                border: 'none',
+                position: 'absolute',
+                bottom: '100%',
+                left: 0,
+                marginBottom: 4,
+                background: 'var(--pixel-bg)',
+                border: '2px solid var(--pixel-border)',
                 borderRadius: 0,
-                cursor: 'pointer',
+                padding: 4,
+                boxShadow: 'var(--pixel-shadow)',
+                minWidth: 180,
+                zIndex: 'var(--pixel-controls-z)',
               }}
             >
-              Normal
-            </button>
-            <div style={{ height: 1, margin: '4px 0', background: 'var(--pixel-border)' }} />
-            <button
-              onClick={() => handleBypassSelect(true)}
-              onMouseEnter={() => setHoveredBypass(1)}
-              onMouseLeave={() => setHoveredBypass(null)}
-              style={{
-                display: 'block',
-                width: '100%',
-                textAlign: 'left',
-                padding: '6px 10px',
-                fontSize: '24px',
-                color: 'var(--pixel-warning-text)',
-                background: hoveredBypass === 1 ? 'rgba(255, 255, 255, 0.08)' : 'transparent',
-                border: 'none',
-                borderRadius: 0,
-                cursor: 'pointer',
-                whiteSpace: 'nowrap',
-              }}
-            >
-              <span style={{ fontSize: '16px' }}>⚡</span> Bypass Permissions
-            </button>
-          </div>
-        )}
-        {isFolderPickerOpen && (
-          <div
-            style={{
-              position: 'absolute',
-              bottom: '100%',
-              left: 0,
-              marginBottom: 4,
-              background: 'var(--pixel-bg)',
-              border: '2px solid var(--pixel-border)',
-              borderRadius: 0,
-              boxShadow: 'var(--pixel-shadow)',
-              minWidth: 160,
-              zIndex: 'var(--pixel-controls-z)',
-            }}
-          >
-            {workspaceFolders.map((folder, i) => (
               <button
-                key={folder.path}
-                onClick={() => handleFolderSelect(folder)}
-                onMouseEnter={() => setHoveredFolder(i)}
-                onMouseLeave={() => setHoveredFolder(null)}
+                onClick={() => handleBypassSelect(false)}
+                onMouseEnter={() => setHoveredBypass(0)}
+                onMouseLeave={() => setHoveredBypass(null)}
                 style={{
                   display: 'block',
                   width: '100%',
                   textAlign: 'left',
                   padding: '6px 10px',
-                  fontSize: '22px',
+                  fontSize: '24px',
                   color: 'var(--pixel-text)',
-                  background: hoveredFolder === i ? 'var(--pixel-btn-hover-bg)' : 'transparent',
+                  background: hoveredBypass === 0 ? 'rgba(255, 255, 255, 0.08)' : 'transparent',
+                  border: 'none',
+                  borderRadius: 0,
+                  cursor: 'pointer',
+                }}
+              >
+                Normal
+              </button>
+              <div style={{ height: 1, margin: '4px 0', background: 'var(--pixel-border)' }} />
+              <button
+                onClick={() => handleBypassSelect(true)}
+                onMouseEnter={() => setHoveredBypass(1)}
+                onMouseLeave={() => setHoveredBypass(null)}
+                style={{
+                  display: 'block',
+                  width: '100%',
+                  textAlign: 'left',
+                  padding: '6px 10px',
+                  fontSize: '24px',
+                  color: 'var(--pixel-warning-text)',
+                  background: hoveredBypass === 1 ? 'rgba(255, 255, 255, 0.08)' : 'transparent',
                   border: 'none',
                   borderRadius: 0,
                   cursor: 'pointer',
                   whiteSpace: 'nowrap',
                 }}
               >
-                {folder.name}
+                <span style={{ fontSize: '16px' }}>⚡</span> Bypass Permissions
               </button>
-            ))}
-          </div>
-        )}
-      </div>
+            </div>
+          )}
+          {isFolderPickerOpen && (
+            <div
+              style={{
+                position: 'absolute',
+                bottom: '100%',
+                left: 0,
+                marginBottom: 4,
+                background: 'var(--pixel-bg)',
+                border: '2px solid var(--pixel-border)',
+                borderRadius: 0,
+                boxShadow: 'var(--pixel-shadow)',
+                minWidth: 160,
+                zIndex: 'var(--pixel-controls-z)',
+              }}
+            >
+              {workspaceFolders.map((folder, i) => (
+                <button
+                  key={folder.path}
+                  onClick={() => handleFolderSelect(folder)}
+                  onMouseEnter={() => setHoveredFolder(i)}
+                  onMouseLeave={() => setHoveredFolder(null)}
+                  style={{
+                    display: 'block',
+                    width: '100%',
+                    textAlign: 'left',
+                    padding: '6px 10px',
+                    fontSize: '22px',
+                    color: 'var(--pixel-text)',
+                    background: hoveredFolder === i ? 'var(--pixel-btn-hover-bg)' : 'transparent',
+                    border: 'none',
+                    borderRadius: 0,
+                    cursor: 'pointer',
+                    whiteSpace: 'nowrap',
+                  }}
+                >
+                  {folder.name}
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
       <button
         onClick={onToggleEditMode}
         onMouseEnter={() => setHovered('edit')}
