@@ -1,32 +1,23 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { WebSocket, WebSocketServer } from 'ws';
-
-// We must reset module state between tests; use dynamic import
-async function freshBroadcaster(): Promise<{
-  addClient: (ws: WebSocket) => void;
-  broadcast: (msg: unknown) => void;
-}> {
-  // Force fresh module load
-  const mod = await import(`../broadcaster.js?t=${Date.now()}`);
-  return mod as { addClient: (ws: WebSocket) => void; broadcast: (msg: unknown) => void };
-}
+import { addClient, broadcast } from '../broadcaster.js';
 
 test('broadcast sends JSON to all OPEN clients', async () => {
   const wss = new WebSocketServer({ port: 0 });
   const port = (wss.address() as { port: number }).port;
-
   const received: string[] = [];
-  const client = new WebSocket(`ws://localhost:${port}`);
-  const { addClient, broadcast } = await freshBroadcaster();
 
-  await new Promise<void>((resolve) => {
+  const serverConnected = new Promise<void>((resolve) => {
     wss.on('connection', (ws) => {
       addClient(ws);
       resolve();
     });
-    client.on('open', () => {});
   });
+
+  const client = new WebSocket(`ws://localhost:${port}`);
+  await new Promise<void>((r) => client.on('open', r));
+  await serverConnected;
 
   client.on('message', (data) => received.push(data.toString()));
   broadcast({ type: 'test', value: 42 });
@@ -41,20 +32,19 @@ test('closed clients are removed from the set', async () => {
   const wss = new WebSocketServer({ port: 0 });
   const port = (wss.address() as { port: number }).port;
 
-  const { addClient, broadcast } = await freshBroadcaster();
-  const client = new WebSocket(`ws://localhost:${port}`);
   let serverWs: WebSocket | undefined;
-
-  await new Promise<void>((resolve) => {
+  const serverConnected = new Promise<void>((resolve) => {
     wss.on('connection', (ws) => {
       serverWs = ws;
       addClient(ws);
       resolve();
     });
-    client.on('open', () => {});
   });
 
-  // Close the client and wait for 'close' event to fire
+  const client = new WebSocket(`ws://localhost:${port}`);
+  await new Promise<void>((r) => client.on('open', r));
+  await serverConnected;
+
   client.close();
   await new Promise<void>((r) => serverWs!.on('close', r));
 
