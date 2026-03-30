@@ -317,7 +317,7 @@ function App() {
             top: 0,
             left: 0,
             right: 0,
-            height: 36,
+            height: 40,
             zIndex: 200,
             background: '#282a36',
             borderBottom: '2px solid var(--pixel-border)',
@@ -329,7 +329,7 @@ function App() {
         >
           <span
             style={{
-              fontSize: 11,
+              fontSize: 13,
               color: 'var(--pixel-text)',
               fontFamily: 'inherit',
               userSelect: 'none',
@@ -348,9 +348,9 @@ function App() {
               background: 'transparent',
               border: 'none',
               color: 'var(--pixel-text)',
-              fontSize: 18,
+              fontSize: 20,
               cursor: 'pointer',
-              padding: '0 4px',
+              padding: '2px 6px',
               lineHeight: 1,
               opacity: 0.7,
             }}

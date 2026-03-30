@@ -26,11 +26,11 @@ export function ConnectionStatus({ state }: ConnectionStatusProps) {
         zIndex: 'var(--pixel-controls-z)' as unknown as number,
         display: 'flex',
         alignItems: 'center',
-        gap: 6,
+        gap: 8,
         background: 'var(--pixel-bg)',
         border: '2px solid var(--pixel-border)',
         borderRadius: 0,
-        padding: '3px 8px',
+        padding: '5px 10px',
         boxShadow: '2px 2px 0px #0a0a14',
         pointerEvents: 'none',
         userSelect: 'none',
@@ -38,15 +38,15 @@ export function ConnectionStatus({ state }: ConnectionStatusProps) {
     >
       <div
         style={{
-          width: 8,
-          height: 8,
+          width: 10,
+          height: 10,
           background: DOT_COLORS[state],
           flexShrink: 0,
         }}
       />
       <span
         style={{
-          fontSize: 10,
+          fontSize: 13,
           color: 'var(--pixel-text)',
           fontFamily: 'inherit',
           lineHeight: 1,

@@ -8,13 +8,11 @@ import { addClient } from './broadcaster.js';
 import { startWatching, stopWatching, getSnapshot } from './sessionWatcher.js';
 
 const PORT = Number(process.env.PORT ?? 3131);
-const DIST = join(import.meta.dirname, '..', 'dist', 'webview');
-const ASSETS = join(import.meta.dirname, '..', 'webview-ui', 'public', 'assets');
+const DIST = join(import.meta.dirname, '..', 'webview-ui', 'dist');
 
 const app = express();
 
 // Serve webview build
-app.use('/assets', express.static(ASSETS));
 app.use(express.static(DIST));
 app.get('/{*path}', (_req, res) => res.sendFile(join(DIST, 'index.html')));
 
