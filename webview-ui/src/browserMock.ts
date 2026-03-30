@@ -273,3 +273,27 @@ export function dispatchMockMessages(): void {
 
   console.log('[BrowserMock] Messages dispatched');
 }
+
+/**
+ * Like initBrowserMock(), but only dispatches the 4 asset messages.
+ * Does NOT dispatch layoutLoaded, settingsLoaded, or any agent messages.
+ * Used by web server mode where the real extension sends those messages via WebSocket.
+ */
+export async function initAssetsOnly(): Promise<void> {
+  await initBrowserMock();
+
+  if (!mockPayload) return;
+
+  const { characters, floorSprites, wallSets, furnitureCatalog, furnitureSprites } = mockPayload;
+
+  function dispatch(data: unknown): void {
+    window.dispatchEvent(new MessageEvent('message', { data }));
+  }
+
+  dispatch({ type: 'characterSpritesLoaded', characters });
+  dispatch({ type: 'floorTilesLoaded', sprites: floorSprites });
+  dispatch({ type: 'wallTilesLoaded', sets: wallSets });
+  dispatch({ type: 'furnitureAssetsLoaded', catalog: furnitureCatalog, sprites: furnitureSprites });
+
+  console.log('[BrowserMock] Asset-only messages dispatched');
+}
