@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { toMajorMinor } from './changelogData.js';
 import { BottomToolbar } from './components/BottomToolbar.js';
 import { ChangelogModal } from './components/ChangelogModal.js';
+import { ConnectionStatus } from './components/ConnectionStatus.js';
 import { DebugView } from './components/DebugView.js';
 import { VersionIndicator } from './components/VersionIndicator.js';
 import { ZoomControls } from './components/ZoomControls.js';
@@ -19,6 +20,8 @@ import { isRotatable } from './office/layout/furnitureCatalog.js';
 import { EditTool } from './office/types.js';
 import { isBrowserRuntime } from './runtime.js';
 import { vscode } from './vscodeApi.js';
+import type { ConnectionState } from './wsClient.js';
+import { onConnectionStateChange } from './wsClient.js';
 
 // Game state lives outside React — updated imperatively by message handlers
 const officeStateRef = { current: null as OfficeState | null };
@@ -130,6 +133,27 @@ function App() {
     if (isBrowserRuntime && import.meta.env.VITE_WEB_SERVER_MODE !== 'true') {
       void import('./browserMock.js').then(({ dispatchMockMessages }) => dispatchMockMessages());
     }
+  }, []);
+
+  // Enhancement 1: WebSocket connection state indicator
+  const [connectionState, setConnectionState] = useState<ConnectionState>('reconnecting');
+  useEffect(() => {
+    if (isBrowserRuntime && import.meta.env.VITE_WEB_SERVER_MODE === 'true') {
+      onConnectionStateChange(setConnectionState);
+    }
+  }, []);
+
+  // Enhancement 3: Read-only banner (one-time dismissable)
+  const [showReadOnlyBanner, setShowReadOnlyBanner] = useState(
+    () =>
+      isBrowserRuntime &&
+      import.meta.env.VITE_WEB_SERVER_MODE === 'true' &&
+      localStorage.getItem('pixel-agents.readOnlyBannerDismissed') !== 'true',
+  );
+
+  const handleDismissReadOnlyBanner = useCallback(() => {
+    localStorage.setItem('pixel-agents.readOnlyBannerDismissed', 'true');
+    setShowReadOnlyBanner(false);
   }, []);
 
   const editor = useEditorActions(getOfficeState, editorState);
@@ -282,7 +306,60 @@ function App() {
         }
         .pixel-agents-pulse { animation: pixel-agents-pulse ${PULSE_ANIMATION_DURATION_SEC}s ease-in-out infinite; }
         .pixel-agents-migration-btn:hover { filter: brightness(0.8); }
+        .pixel-agents-dismiss-btn:hover { opacity: 1 !important; }
       `}</style>
+
+      {/* Enhancement 3: Read-only mode banner */}
+      {showReadOnlyBanner && (
+        <div
+          style={{
+            position: 'fixed',
+            top: 0,
+            left: 0,
+            right: 0,
+            height: 36,
+            zIndex: 200,
+            background: '#282a36',
+            borderBottom: '2px solid var(--pixel-border)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            flexShrink: 0,
+          }}
+        >
+          <span
+            style={{
+              fontSize: 11,
+              color: 'var(--pixel-text)',
+              fontFamily: 'inherit',
+              userSelect: 'none',
+            }}
+          >
+            Viewing live — read-only mode. Open VS Code to control agents.
+          </span>
+          <button
+            className="pixel-agents-dismiss-btn"
+            onClick={handleDismissReadOnlyBanner}
+            style={{
+              position: 'absolute',
+              right: 12,
+              top: '50%',
+              transform: 'translateY(-50%)',
+              background: 'transparent',
+              border: 'none',
+              color: 'var(--pixel-text)',
+              fontSize: 18,
+              cursor: 'pointer',
+              padding: '0 4px',
+              lineHeight: 1,
+              opacity: 0.7,
+            }}
+            title="Dismiss"
+          >
+            ×
+          </button>
+        </div>
+      )}
 
       <OfficeCanvas
         officeState={officeState}
@@ -331,6 +408,49 @@ function App() {
           vscode.postMessage({ type: 'setWatchAllSessions', enabled: newVal });
         }}
       />
+
+      {/* Enhancement 1: WebSocket connection status indicator */}
+      {isBrowserRuntime && import.meta.env.VITE_WEB_SERVER_MODE === 'true' && (
+        <ConnectionStatus state={connectionState} />
+      )}
+
+      {/* Enhancement 2: Empty state when no agents are active */}
+      {isBrowserRuntime && agents.length === 0 && (
+        <div
+          style={{
+            position: 'absolute',
+            top: '50%',
+            left: '50%',
+            transform: 'translate(-50%, -50%)',
+            zIndex: 50,
+            background: 'var(--pixel-bg)',
+            border: '2px solid var(--pixel-border)',
+            borderRadius: 0,
+            padding: '20px 28px',
+            boxShadow: '2px 2px 0px #0a0a14',
+            textAlign: 'center',
+            pointerEvents: 'none',
+            userSelect: 'none',
+          }}
+        >
+          <div style={{ fontSize: 14, color: 'var(--pixel-text)', fontFamily: 'inherit' }}>
+            No active agents
+          </div>
+          <div
+            style={{
+              fontSize: 11,
+              color: 'var(--pixel-text)',
+              fontFamily: 'inherit',
+              marginTop: 8,
+              opacity: 0.7,
+              maxWidth: 260,
+              lineHeight: 1.4,
+            }}
+          >
+            Start a Claude Code session in VS Code to see your agents here.
+          </div>
+        </div>
+      )}
 
       {!isBrowserRuntime && (
         <VersionIndicator
