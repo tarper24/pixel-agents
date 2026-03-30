@@ -242,22 +242,24 @@ export function BottomToolbar({
           )}
         </div>
       )}
-      <button
-        onClick={onToggleEditMode}
-        onMouseEnter={() => setHovered('edit')}
-        onMouseLeave={() => setHovered(null)}
-        style={
-          isEditMode
-            ? { ...btnActive }
-            : {
-                ...btnBase,
-                background: hovered === 'edit' ? 'var(--pixel-btn-hover-bg)' : btnBase.background,
-              }
-        }
-        title="Edit office layout"
-      >
-        Layout
-      </button>
+      {!isBrowserRuntime && (
+        <button
+          onClick={onToggleEditMode}
+          onMouseEnter={() => setHovered('edit')}
+          onMouseLeave={() => setHovered(null)}
+          style={
+            isEditMode
+              ? { ...btnActive }
+              : {
+                  ...btnBase,
+                  background: hovered === 'edit' ? 'var(--pixel-btn-hover-bg)' : btnBase.background,
+                }
+          }
+          title="Edit office layout"
+        >
+          Layout
+        </button>
+      )}
       <div style={{ position: 'relative' }}>
         <button
           onClick={() => setIsSettingsOpen((v) => !v)}

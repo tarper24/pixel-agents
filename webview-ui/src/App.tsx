@@ -258,7 +258,14 @@ function App() {
           color: 'var(--vscode-foreground)',
         }}
       >
-        Loading...
+        {import.meta.env.VITE_WEB_SERVER_MODE === 'true' ? (
+          <div style={{ textAlign: 'center' }}>
+            <div>Pixel Agents</div>
+            <div style={{ opacity: 0.6, marginTop: 8 }}>Connecting...</div>
+          </div>
+        ) : (
+          'Loading...'
+        )}
       </div>
     );
   }
@@ -325,18 +332,22 @@ function App() {
         }}
       />
 
-      <VersionIndicator
-        currentVersion={extensionVersion}
-        lastSeenVersion={lastSeenVersion}
-        onDismiss={handleWhatsNewDismiss}
-        onOpenChangelog={handleOpenChangelog}
-      />
+      {!isBrowserRuntime && (
+        <VersionIndicator
+          currentVersion={extensionVersion}
+          lastSeenVersion={lastSeenVersion}
+          onDismiss={handleWhatsNewDismiss}
+          onOpenChangelog={handleOpenChangelog}
+        />
+      )}
 
-      <ChangelogModal
-        isOpen={isChangelogOpen}
-        onClose={() => setIsChangelogOpen(false)}
-        currentVersion={extensionVersion}
-      />
+      {!isBrowserRuntime && (
+        <ChangelogModal
+          isOpen={isChangelogOpen}
+          onClose={() => setIsChangelogOpen(false)}
+          currentVersion={extensionVersion}
+        />
+      )}
 
       {editor.isEditMode && editor.isDirty && (
         <EditActionBar editor={editor} editorState={editorState} />
