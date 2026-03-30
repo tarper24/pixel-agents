@@ -73,6 +73,7 @@
     "format:check": "prettier --check \"src/**/*.ts\" \"webview-ui/src/**/*.{ts,tsx,css}\" \"*.{js,mjs}\" \"webview-ui/*.{js,ts}\"",
     "e2e": "playwright test --config e2e/playwright.config.ts",
     "e2e:debug": "playwright test --config e2e/playwright.config.ts --debug",
+    "e2e:web": "playwright test --config e2e/playwright.web.config.ts",
     "web": "npm run build:webview:web && node --import tsx/esm server/index.ts"
   },
   "devDependencies": {
