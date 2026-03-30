@@ -1,0 +1,74 @@
+import { createServer } from 'node:http';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { homedir } from 'node:os';
+import express from 'express';
+import { WebSocketServer } from 'ws';
+import { addClient } from './broadcaster.js';
+import { startWatching, stopWatching, getSnapshot } from './sessionWatcher.js';
+
+const PORT = Number(process.env.PORT ?? 3131);
+const DIST = join(import.meta.dirname, '..', 'webview-ui', 'dist');
+const ASSETS = join(import.meta.dirname, '..', 'webview-ui', 'public', 'assets');
+
+const app = express();
+
+// Serve webview build
+app.use('/assets', express.static(ASSETS));
+app.use(express.static(DIST));
+app.get('*', (_req, res) => res.sendFile(join(DIST, 'index.html')));
+
+const server = createServer(app);
+const wss = new WebSocketServer({ server, path: '/ws' });
+
+wss.on('connection', (ws) => {
+  addClient(ws);
+
+  // Load package.json for version
+  let extensionVersion = '0.0.0';
+  try {
+    const pkg = JSON.parse(
+      readFileSync(join(import.meta.dirname, '..', 'package.json'), 'utf8'),
+    ) as { version: string };
+    extensionVersion = pkg.version;
+  } catch {
+    // Use default version if package.json is unreadable
+  }
+
+  // Send initial settings
+  ws.send(JSON.stringify({ type: 'settingsLoaded', soundEnabled: false, extensionVersion }));
+
+  // Send layout if available
+  try {
+    const layout = JSON.parse(
+      readFileSync(join(homedir(), '.pixel-agents', 'layout.json'), 'utf8'),
+    );
+    ws.send(JSON.stringify({ type: 'layoutLoaded', layout }));
+  } catch {
+    ws.send(JSON.stringify({ type: 'layoutLoaded', layout: null }));
+  }
+
+  // Send current agent snapshot to the newly connected client
+  const { agents, agentMeta } = getSnapshot();
+  if (agents.size > 0) {
+    const agentList = [...agents.values()].map((a) => {
+      const meta = agentMeta.get(a.id);
+      return { id: a.id, label: meta?.label ?? '', folderName: meta?.folderName ?? '' };
+    });
+    ws.send(JSON.stringify({ type: 'existingAgents', agents: agentList }));
+  }
+
+  // Ignore inbound messages — web server is read-only
+  ws.on('message', () => {});
+});
+
+startWatching();
+
+server.listen(PORT, () => {
+  console.log(`Pixel Agents web server running at http://localhost:${PORT}`);
+});
+
+process.on('SIGINT', () => {
+  stopWatching();
+  server.close(() => process.exit(0));
+});
