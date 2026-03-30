@@ -10,6 +10,10 @@
   },
   "icon": "icon.png",
   "license": "MIT",
+  "dependencies": {
+    "express": "^5.1.0",
+    "ws": "^8.18.3"
+  },
   "engines": {
     "vscode": "^1.105.0"
   },
@@ -51,6 +55,7 @@
   "scripts": {
     "vscode:prepublish": "npm run package",
     "build:webview": "cd webview-ui && npm run build",
+    "build:webview:web": "cd webview-ui && VITE_WEB_SERVER_MODE=true npm run build",
     "compile": "npm run check-types && npm run lint && node esbuild.js && npm run build:webview",
     "build": "npm run compile",
     "watch": "npm-run-all -p watch:*",
@@ -67,14 +72,17 @@
     "format": "prettier --write \"src/**/*.ts\" \"webview-ui/src/**/*.{ts,tsx,css}\" \"*.{js,mjs}\" \"webview-ui/*.{js,ts}\"",
     "format:check": "prettier --check \"src/**/*.ts\" \"webview-ui/src/**/*.{ts,tsx,css}\" \"*.{js,mjs}\" \"webview-ui/*.{js,ts}\"",
     "e2e": "playwright test --config e2e/playwright.config.ts",
-    "e2e:debug": "playwright test --config e2e/playwright.config.ts --debug"
+    "e2e:debug": "playwright test --config e2e/playwright.config.ts --debug",
+    "web": "npm run build:webview:web && node --import tsx/esm server/index.ts"
   },
   "devDependencies": {
     "@anthropic-ai/sdk": "^0.80.0",
     "@playwright/test": "^1.58.2",
+    "@types/express": "^5.0.3",
     "@types/node": "25.x",
     "@types/pngjs": "^6.0.5",
     "@types/vscode": "^1.105.0",
+    "@types/ws": "^8.18.1",
     "@vscode/test-electron": "^2.5.2",
     "esbuild": "^0.27.2",
     "eslint": "^10.0.3",
