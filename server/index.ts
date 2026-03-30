@@ -42,7 +42,12 @@ wss.on('connection', (ws) => {
     layout = JSON.parse(readFileSync(join(homedir(), '.pixel-agents', 'layout.json'), 'utf8'));
   } catch {
     try {
-      layout = JSON.parse(readFileSync(join(DIST, 'assets', 'default-layout.json'), 'utf8'));
+      const assetIndex = JSON.parse(
+        readFileSync(join(DIST, 'assets', 'asset-index.json'), 'utf8'),
+      ) as { defaultLayout?: string };
+      if (assetIndex.defaultLayout) {
+        layout = JSON.parse(readFileSync(join(DIST, 'assets', assetIndex.defaultLayout), 'utf8'));
+      }
     } catch {
       // leave as null — webview will generate a basic office
     }
