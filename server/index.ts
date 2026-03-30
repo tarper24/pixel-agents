@@ -8,7 +8,7 @@ import { addClient } from './broadcaster.js';
 import { startWatching, stopWatching, getSnapshot } from './sessionWatcher.js';
 
 const PORT = Number(process.env.PORT ?? 3131);
-const DIST = join(import.meta.dirname, '..', 'webview-ui', 'dist');
+const DIST = join(import.meta.dirname, '..', 'dist', 'webview');
 
 const app = express();
 
