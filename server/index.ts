@@ -68,5 +68,8 @@ server.listen(PORT, () => {
 
 process.on('SIGINT', () => {
   stopWatching();
-  server.close(() => process.exit(0));
+  wss.clients.forEach((ws) => ws.terminate());
+  wss.close();
+  server.close();
+  process.exit(0);
 });
